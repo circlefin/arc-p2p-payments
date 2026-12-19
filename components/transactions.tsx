@@ -24,6 +24,7 @@ import { useEffect, useMemo, useState, type FunctionComponent } from "react";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser-client";
 import { Badge } from "@/components/ui/badge";
+import { groupTransactionsByMonth } from "@/lib/utils/transaction-months";
 import { arcTestnet } from "@/components/web3-provider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
@@ -187,58 +188,13 @@ export const Transactions: FunctionComponent<Props> = (props) => {
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const formattedData = useMemo(
-    () =>
-      data.map((transaction) => ({
-        ...transaction,
-        created_at: new Date(transaction.created_at).toISOString(),
-        formattedDate: "",
-      })),
-    [data]
-  );
-
-  const searchedData = useMemo(() => {
-    if (!searchQuery) return formattedData;
-    const query = searchQuery.toLowerCase();
-    return formattedData.filter(tx =>
-      tx.circle_transaction_id.toLowerCase().includes(query)
-    );
-  }, [formattedData, searchQuery]);
-
   const groupedTransactions = useMemo(() => {
-    const groups: Record<string, typeof formattedData> = {};
-    const now = new Date();
-
-    searchedData.forEach((transaction) => {
-      const date = new Date(transaction.created_at);
-
-      let monthKey: string;
-      if (date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear()) {
-        monthKey = "This month";
-      } else {
-        monthKey = date.toLocaleString('default', { month: 'long', year: 'numeric' });
-      }
-
-      const diffTime = Math.abs(now.getTime() - date.getTime());
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-      transaction.formattedDate = diffDays <= 7
-        ? date.toLocaleDateString('en-US', { weekday: 'long' })
-        : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-
-      if (!groups[monthKey]) groups[monthKey] = [];
-      groups[monthKey]!.push(transaction);
-    });
-
-    const sortedKeys = Object.keys(groups).sort((a, b) => {
-      const dateA = a === "This month" ? now : new Date(a);
-      const dateB = b === "This month" ? now : new Date(b);
-      return dateB.getTime() - dateA.getTime();
-    });
-
-    const sortedGroups: Record<string, typeof formattedData> = {};
-    sortedKeys.forEach(key => sortedGroups[key] = groups[key]!);
-    return sortedGroups;
-  }, [searchedData]);
+    const query = searchQuery.toLowerCase();
+    const matches = query
+      ? data.filter(tx => tx.circle_transaction_id.toLowerCase().includes(query))
+      : data;
+    return groupTransactionsByMonth(matches);
+  }, [data, searchQuery]);
 
   const getTransactionTypeDisplay = (type: string) => {
     if (type === "USDC_TRANSFER_IN" || type === "received") {
@@ -352,9 +308,9 @@ export const Transactions: FunctionComponent<Props> = (props) => {
       />
 
       <div className="space-y-8">
-        {Object.entries(groupedTransactions).map(([month, transactions]) => (
-          <div key={month}>
-            <h2 className="text-xl font-bold mb-2">{month}</h2>
+        {groupedTransactions.map(({ key, label, transactions }) => (
+          <div key={key}>
+            <h2 className="text-xl font-bold mb-2">{label}</h2>
             <div className="space-y-4">
               {transactions.map((transaction) => {
                 // Arc goes PENDING → COMPLETE directly, no CONFIRMED state
