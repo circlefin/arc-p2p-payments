@@ -18,7 +18,7 @@
 
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { arcTestnet } from "@/components/web3-provider";
+import { arcTestnet } from "@/lib/arc-testnet";
 import { createSupabaseServerClient } from "@/lib/supabase/server-client";
 import {
   forbidden,

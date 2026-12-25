@@ -26,8 +26,6 @@ const refresh = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/supabase/server-client", () => ({ createSupabaseServerClient: async () => user }));
 vi.mock("@/lib/wallets/refresh-balance", () => ({ refreshWalletBalance: refresh }));
-// The transactions route reads a constant from the wallet provider component.
-vi.mock("@/components/web3-provider", () => ({ arcTestnet: { id: 5042002 } }));
 
 import { POST as balance } from "@/app/api/wallet/balance/route";
 import { POST as transactions } from "@/app/api/wallet/transactions/route";

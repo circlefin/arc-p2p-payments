@@ -24,7 +24,7 @@ import { useEffect, useMemo, useState, type FunctionComponent } from "react";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser-client";
 import { Badge } from "@/components/ui/badge";
-import { arcTestnet } from "@/components/web3-provider";
+import { arcTestnet } from "@/lib/arc-testnet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 
