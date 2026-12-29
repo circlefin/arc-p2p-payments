@@ -42,6 +42,10 @@ export function WalletBalance() {
       return <Skeleton className="h-8 w-24" />;
     }
 
+    if (value > 0 && value < 0.01) {
+      return `${value.toLocaleString("en-US", { maximumFractionDigits: 6 })} USDC`;
+    }
+
     const formattedBalance = (isNaN(value) || value === 0) ? "0" : value.toFixed(2);
 
     return `${formattedBalance} USDC`;
